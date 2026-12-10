@@ -1,12 +1,12 @@
-{ Part of NsfwBox - https://github.com/Kisspeace/NsfwBox }
-{ xhamster.com scraper.                                    }
-{                                                          }
-{ xhamster pages carry their data as JSON in a script:     }
-{   <script id="initials-script">window.initials={...};    }
-{ Listing / search pages hold arrays named                 }
-{ "videoThumbProps"; video pages hold "videoModel",        }
-{ "xplayerSettings.sources" and "videoTagsComponent".      }
-{ If that JSON is missing, a plain HTML fallback is used.  }
+// Part of NsfwBox - https://github.com/Kisspeace/NsfwBox
+// xhamster.com scraper.
+//
+// xhamster pages carry their data as JSON in a script:
+//   <script id="initials-script">window.initials={...};
+// Listing / search pages hold arrays named
+// "videoThumbProps"; video pages hold "videoModel",
+// "xplayerSettings.sources" and "videoTagsComponent".
+// If that JSON is missing, a plain HTML fallback is used.
 unit XHamster.Scraper;
 
 interface
