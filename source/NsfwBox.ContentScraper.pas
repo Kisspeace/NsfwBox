@@ -29,7 +29,8 @@ uses
   BooruScraper.Urls, BooruScraper.ClientBase, BooruScraper,
   NsfwBox.Provider.BooruScraper, NsfwBox.Utils,
   BooruScraper.Client.BepisDb,
-  NsfwBox.Provider.BepisDb;
+  NsfwBox.Provider.BepisDb,
+  XHamster.Scraper, NsfwBox.Provider.XHamster;
 
 const
   REGULAR_BMRKDB: string = '<BOOKMARKS>';
@@ -73,6 +74,9 @@ type
 
     function GetContentFapello(AList: INBoxHasOriginList; ARequest: string;
       APageNum: integer; ASearchType: TFapelloItemKind): boolean;
+
+    function GetContentXHamster(AList: INBoxHasOriginList; ARequest: string;
+      APageNum: integer; AKind: TXHamsterListKind): boolean;
 
     function GetContentBooruScraper(ABooruClient: IBooruClient;
       AProviderId: integer;
@@ -221,6 +225,20 @@ begin
     end;
   end
 
+  else if (APost is TNBoxXHamsterItem) then
+  begin
+    var LItem := (APost as TNBoxXHamsterItem);
+    var LClient := TXHamsterScraper.Create;
+    SyncWebClientSet(LClient.Client, APost.Origin);
+    try
+      var LVideo := LItem.Video;
+      LClient.FetchFull(LVideo);
+      LItem.Video := LVideo;
+    finally
+      LClient.Free;
+    end;
+  end
+
   else if (APost is TNBoxFapelloItem) then
   begin
     var LItem := (APost As TNBoxFapelloItem);
@@ -347,6 +365,14 @@ begin
       end;
     end;
 
+    PVR_XHAMSTER:
+    begin
+      with (ARequest as TNBoxSearchReqXHamster) do
+      begin
+        Result := GetContentXHamster(AList, Request, Pageid, Kind);
+      end;
+    end;
+
     PVR_BEPISDB:
     begin
       var LClient := BooruScraper.NewClientBepisDb As IBepisDbClient;
@@ -447,6 +473,32 @@ begin
       var LTmp := Item.Page;
       LTmp.Item := LContent[i];
       Item.Page := LTmp;
+      AList.Add(Item);
+    end;
+  finally
+    LContent := nil;
+    LClient.Free;
+  end;
+end;
+
+function TNBoxScraper.GetContentXHamster(AList: INBoxHasOriginList;
+  ARequest: string; APageNum: integer; AKind: TXHamsterListKind): boolean;
+var
+  LClient: TXHamsterScraper;
+  LContent: TXHamsterVideoAr;
+  i: integer;
+begin
+  Result := false;
+  LClient := TXHamsterScraper.Create;
+  try
+    SyncWebClientSet(LClient.Client, PVR_XHAMSTER);
+    LContent := LClient.Search(ARequest, APageNum, AKind);
+    Result := (length(LContent) > 0);
+
+    for i := 0 to High(LContent) do
+    begin
+      var Item := TNBoxXHamsterItem.Create;
+      Item.Video := LContent[i];
       AList.Add(Item);
     end;
   finally
@@ -687,6 +739,12 @@ begin
       TMotherlessMediaType(RandomRange(0, 1));
     TNBoxSearchReqMotherless(LRequest).Sort :=
       TMotherLessSort(RandomRange(0, 8));
+  end
+
+  else if (LRequest is TNBoxSearchReqXHamster) then
+  begin
+    LRequest.Pageid := RandomRange(1, 200);
+    TNBoxSearchReqXHamster(LRequest).Kind := TXHamsterListKind.XhBest;
   end
 
   else if (LRequest is TNBoxSearchReq9Hentaito) then

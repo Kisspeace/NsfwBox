@@ -38,6 +38,8 @@ uses
   NsfwBox.Provider.BooruScraper in 'source\providers\NsfwBox.Provider.BooruScraper.pas',
   NsfwBox.Provider.GivemepornClub in 'source\providers\NsfwBox.Provider.GivemepornClub.pas',
   NsfwBox.Provider.motherless in 'source\providers\NsfwBox.Provider.motherless.pas',
+  XHamster.Scraper in 'source\providers\XHamster.Scraper.pas',
+  NsfwBox.Provider.XHamster in 'source\providers\NsfwBox.Provider.XHamster.pas',
   NsfwBox.Provider.NineHentaiToApi in 'source\providers\NsfwBox.Provider.NineHentaiToApi.pas',
   NsfwBox.Provider.NsfwXxx in 'source\providers\NsfwBox.Provider.NsfwXxx.pas',
   NsfwBox.Provider.Pseudo in 'source\providers\NsfwBox.Provider.Pseudo.pas',
