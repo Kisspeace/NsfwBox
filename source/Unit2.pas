@@ -17,7 +17,7 @@ uses
   NsfwBox.Graphics.Rectangle, NsfwBox.Provider.R34App, NsfwBox.Provider.R34JsonApi,
   NsfwBox.Provider.GivemepornClub, NsfwBox.Styling, NsfwBox.Provider.Bookmarks,
   NsfwBox.Helper, CoomerParty.Scraper, NsfwBox.Provider.CoomerParty,
-  NsfwBox.Provider.Randomizer, NsfwBox.Provider.motherless, Motherless.types,
+  NsfwBox.Provider.Randomizer, NsfwBox.Provider.XHamster, XHamster.Scraper,
   Fapello.Types, NsfwBox.Provider.Fapello, NsfwBox.Logging,
   NsfwBox.Provider.BepisDb, BooruScraper.Client.BepisDb;
 
@@ -178,7 +178,7 @@ type
       { Init sub menus -------- }
       procedure InitNsfwXxxMenu;
       procedure InitBepisDbMenu;
-      procedure InitMotherlessMenu;
+      procedure InitXHamsterMenu;
       procedure InitCoomerPartyMenu;
       procedure InitRandomizerMenu;
       procedure InitFapelloMenu;
@@ -192,10 +192,7 @@ type
       NsfwXxxHostChangeMenu,
       R34AppBooruChangeMenu,
       GmpClubSearchTypeMenu,
-      MotherlessSortChangeMenu,
-      MotherlessMediaChangeMenu,
-      MotherlessUploadDateChangeMenu,
-      MotherlessMediaSizeChangeMenu,
+      XHamsterKindMenu,
       FapelloSearchTypeMenu,
       BepisDbSubjectMenu,
       BepisDbOrderByMenu,
@@ -238,11 +235,8 @@ type
           BtnCoomerPartyChangeSite,
           BtnCoomerPartyChangeService
           : TRectButton;
-        MotherlessMenu: TNBoxSearchSubMenuBase;
-          BtnMotherlessChangeSort: TRectButton;
-          BtnMotherlessChangeMedia: TRectButton;
-          BtnMotherlessChangeUploadDate: TRectButton;
-          BtnMotherlessChangeMediaSize: TRectButton;
+        XHamsterMenu: TNBoxSearchSubMenuBase;
+          BtnXHamsterChangeKind: TRectButton;
         BookmarksMenu: TNBoxSearchSubMenuBase;
           EditBookmarksPath: TNBoxEdit;
         FapelloMenu: TNBoxSearchSubMenuBase;
@@ -251,7 +245,7 @@ type
           BtnRandNsfwXxx: TNBoxCheckButton;
           BtnRandGmpClub: TNBoxCheckButton;
           BtnRandCoomerParty: TNBoxCheckButton;
-          BtnRandMotherless: TNBoxCheckButton;
+          BtnRandXHamster: TNBoxCheckButton;
           BtnRand9Hentaito: TNBoxCheckButton;
           BtnRandRule34xxx: TNBoxCheckButton;
           BtnRandGelbooru: TNBoxCheckButton;
@@ -442,7 +436,8 @@ begin
     for I := 0 to PROVIDERS.Count - 1 do
     begin
       var LProvider := PROVIDERS[I];
-      if (LProvider <> PROVIDERS.R34App) then
+      { r34.app and motherless.com are kept only for old bookmarks. }
+      if (LProvider <> PROVIDERS.R34App) and (LProvider <> PROVIDERS.Motherless) then
         AddBtn(LProvider.TitleName, LProvider.Id, Form1.AppStyle.GetImagePath(LProvider.Id));
     end;
     Menu.SelectFirst;
@@ -497,7 +492,7 @@ begin
 
   GmpClubMenu := NewProviderMenu(PROVIDERS.GMPClub.Id);
   CoomerPartyMenu := NewProviderMenu(PROVIDERS.CoomerParty.Id);
-  MotherlessMenu := NewProviderMenu(PROVIDERS.Motherless.Id);
+  XHamsterMenu := NewProviderMenu(PROVIDERS.XHamster.Id);
   FapelloMenu := NewProviderMenu(PROVIDERS.Fapello.Id);
   BepisDbMenu := NewProviderMenu(PROVIDERS.BepisDb.Id);
   RandomizerMenu := NewProviderMenu(PROVIDERS.Randomizer.id);
@@ -563,12 +558,9 @@ begin
       end;
     end;
 
-    ORIGIN_MOTHERLESS: begin
-      with ( Result as TNBoxSearchReqMotherless ) do begin
-        ContentType := TMotherlessMediaType(MotherlessMediaChangeMenu.Selected);
-        Sort := TMotherlessSort(MotherlessSortChangeMenu.Selected);
-        UploadDate := TMotherlessUploadDate(MotherlessUploadDateChangeMenu.Selected);
-        MediaSize := TMotherlessMediaSize(MotherlessMediaSizeChangeMenu.Selected);
+    PVR_XHAMSTER: begin
+      with ( Result as TNBoxSearchReqXHamster ) do begin
+        Kind := TXHamsterListKind(XHamsterKindMenu.Selected);
       end;
     end;
 
@@ -585,7 +577,7 @@ begin
         if BtnRandGmpClub.IsChecked then Providers := Providers + [ORIGIN_GIVEMEPORNCLUB];
         if BtnRandCoomerParty.IsChecked then Providers := Providers + [ORIGIN_COOMERPARTY];
         if BtnRand9Hentaito.IsChecked then Providers := Providers + [ORIGIN_9HENTAITO];
-        if BtnRandMotherless.IsChecked then Providers := Providers + [ORIGIN_MOTHERLESS];
+        if BtnRandXHamster.IsChecked then Providers := Providers + [PVR_XHAMSTER];
         if BtnRandGelbooru.IsChecked then Providers := Providers + [PVR_GELBOORU];
         if BtnRandRule34xxx.IsChecked then Providers := Providers + [PVR_RULE34XXX];
         if BtnRandRule34PahealNet.IsChecked then Providers := Providers + [PVR_RULE34PAHEALNET];
@@ -792,39 +784,15 @@ begin
   end;
 end;
 
-procedure TNBoxSearchMenu.InitMotherlessMenu;
-var
-  I: integer;
+procedure TNBoxSearchMenu.InitXHamsterMenu;
 begin
-  if Assigned(BtnMotherlessChangeSort) then Exit;
-  with NewSelectMenu(MotherlessMediaChangeMenu, MotherlessMenu, BtnMotherlessChangeMedia) do
+  if Assigned(XHamsterKindMenu) then Exit;
+  with NewSelectMenu(XHamsterKindMenu, XHamsterMenu, BtnXHamsterChangeKind) do
   begin
-    AddBtn(MediaTypeToStr(MediaImage), Ord(MediaImage), Form1.AppStyle.GetImagePath(ICON_IMAGE));
-    AddBtn(MediaTypeToStr(MediaVideo), Ord(MediaVideo), Form1.AppStyle.GetImagePath(ICON_VIDEO));
-    Menu.SelectFirst;
-  end;
-
-  with NewSelectMenu(MotherlessSortChangeMenu, MotherlessMenu, BtnMotherlessChangeSort) do
-  begin
-    for I := Ord(TMotherlessSort.SortRecent)
-    to Ord(TMotherlessSort.SortDate) do
-      Addbtn(SortTypeToStr(TMotherlessSort(I)), I, FDefIconPath);
-    Menu.SelectFirst;
-  end;
-
-  with NewSelectMenu(MotherlessUploadDateChangeMenu, MotherlessMenu, BtnMotherlessChangeUploadDate) do
-  begin
-    for I := Ord(TMotherLessUploadDate.DateAll)
-    to Ord(TMotherLessUploadDate.DateThisYear) do
-      Addbtn(UploadDateToStr(TMotherLessUploadDate(I)), I, Form1.AppStyle.GetImagePath(ICON_HISTORY));
-    Menu.SelectFirst;
-  end;
-
-  with NewSelectMenu(MotherlessMediaSizeChangeMenu, MotherlessMenu, BtnMotherlessChangeMediaSize) do
-  begin
-    for I := Ord(TMotherLessMediaSize.SizeAll)
-    to Ord(TMotherLessMediaSize.SizeBig) do
-      Addbtn(MediaSizeToStr(TMotherLessMediaSize(I)), I, FDefIconPath);
+    AddBtn(XHamsterKindToStr(XhSearch), Ord(XhSearch), Form1.AppStyle.GetImagePath(ICON_VIDEO));
+    AddBtn(XHamsterKindToStr(XhNewest), Ord(XhNewest), Form1.AppStyle.GetImagePath(ICON_HISTORY));
+    AddBtn(XHamsterKindToStr(XhBest), Ord(XhBest), FDefIconPath);
+    AddBtn(XHamsterKindToStr(XhCategory), Ord(XhCategory), FDefIconPath);
     Menu.SelectFirst;
   end;
 end;
@@ -917,7 +885,7 @@ begin
   BtnRandNsfwXxx := NewBtnCheck(OriginToStr(ORIGIN_NSFWXXX), RandomizerMenu, Form1.AppStyle.GetImagePath(ORIGIN_NSFWXXX));
   BtnRandGmpClub := NewBtnCheck(OriginToStr(ORIGIN_GIVEMEPORNCLUB), RandomizerMenu, Form1.AppStyle.GetImagePath(ORIGIN_GIVEMEPORNCLUB));
   BtnRandCoomerParty := NewBtnCheck(OriginToStr(ORIGIN_COOMERPARTY), RandomizerMenu, Form1.AppStyle.GetImagePath(ORIGIN_COOMERPARTY));
-  BtnRandMotherless := NewBtnCheck(OriginToStr(ORIGIN_MOTHERLESS), RandomizerMenu, Form1.AppStyle.GetImagePath(ORIGIN_MOTHERLESS));
+  BtnRandXHamster := NewBtnCheck(OriginToStr(PVR_XHAMSTER), RandomizerMenu, Form1.AppStyle.GetImagePath(PVR_XHAMSTER));
   BtnRand9Hentaito := NewBtnCheck(OriginToStr(ORIGIN_9HENTAITO), RandomizerMenu, Form1.AppStyle.GetImagePath(ORIGIN_9HENTAITO));
   BtnRandRule34xxx := NewBtnCheck(OriginToStr(PVR_RULE34XXX), RandomizerMenu, Form1.AppStyle.GetImagePath(PVR_RULE34XXX));
   BtnRandGelbooru := NewBtnCheck(OriginToStr(PVR_GELBOORU), RandomizerMenu, Form1.AppStyle.GetImagePath(PVR_GELBOORU));
@@ -982,7 +950,7 @@ begin
   case LProvider.Id of
     ORIGIN_NSFWXXX: InitNsfwXxxMenu;
     ORIGIN_COOMERPARTY: InitCoomerPartyMenu;
-    ORIGIN_MOTHERLESS: InitMotherlessMenu;
+    PVR_XHAMSTER: InitXHamsterMenu;
     ORIGIN_GIVEMEPORNCLUB: InitGmpClubMenu;
     PVR_FAPELLO: InitFapelloMenu;
     PVR_BEPISDB: InitBepisDbMenu;
@@ -1077,14 +1045,11 @@ begin
       Self.EditCoomerPartyService.Edit.Text := Service;
     end;
 
-  end else if ( Value is TNBoxSearchReqMotherless ) then begin
+  end else if ( Value is TNBoxSearchReqXHamster ) then begin
 
-    with ( Value as TNBoxSearchReqMotherless ) do begin
-      MotherlessSortChangeMenu.Selected := Ord(Sort);
-      MotherlessMediaChangeMenu.Selected := Ord(ContentType);
-      MotherlessUploadDateChangeMenu.Selected := Ord(UploadDate);
-      MotherlessMediaSizeChangeMenu.Selected := Ord(MediaSize);
-    end;
+    InitXHamsterMenu;
+    with ( Value as TNBoxSearchReqXHamster ) do
+      XHamsterKindMenu.Selected := Ord(Kind);
 
   end else if ( Value is TNBoxSearchReqBookmarks ) then begin
 
@@ -1099,7 +1064,7 @@ begin
       BtnRandGmpClub.IsChecked := _IN(Providers, ORIGIN_GIVEMEPORNCLUB);
       BtnRandCoomerParty.IsChecked := _IN(Providers, ORIGIN_COOMERPARTY);
       BtnRand9Hentaito.IsChecked := _IN(Providers, ORIGIN_9HENTAITO);
-      BtnRandMotherless.IsChecked := _IN(Providers, ORIGIN_MOTHERLESS);
+      BtnRandXHamster.IsChecked := _IN(Providers, PVR_XHAMSTER);
       BtnRandRule34xxx.IsChecked := _IN(Providers, PVR_RULE34XXX);
       BtnRandGelbooru.IsChecked := _IN(Providers, PVR_GELBOORU);
     end;

@@ -35,7 +35,7 @@ uses
   NsfwBox.Provider.CoomerParty, NsfwBox.Provider.NineHentaiToApi, NsfwBox.Consts,
   NsfwBox.Provider.Randomizer, NsfwBox.Provider.BooruScraper,
   NsfwBox.Provider.Fapello, NsfwBox.Provider.GivemepornClub,
-  NsfwBox.Provider.Motherless,
+  NsfwBox.Provider.Motherless, NsfwBox.Provider.XHamster,
   NsfwBox.Graphics.Browser, NsfwBox.Styling, NsfwBox.Graphics.Rectangle,
   NsfwBox.DownloadManager, NsfwBox.Bookmarks, NsfwBox.Helper,
   NsfwBox.UpdateChecker, NsfwBox.MessageForDeveloper, Unit2,
@@ -676,6 +676,15 @@ var
         R1 := AReq as TNBoxSearchReqGmpClub;
         R2 := LReq as TNBoxSearchReqGmpClub;
         if (R1.SearchType = R2.SearchType) and (R1.Request = R2.Request) then
+          Exit(True);
+      end
+
+      else if (AReq is TNBoxSearchReqXHamster) and (not LReqStrIsEmpty) then
+      begin
+        var R1, R2: TNBoxSearchReqXHamster;
+        R1 := AReq as TNBoxSearchReqXHamster;
+        R2 := LReq as TNBoxSearchReqXHamster;
+        if (R1.Request = R2.Request) and (R1.Kind = R2.Kind) then
           Exit(True);
       end
 
@@ -3733,6 +3742,11 @@ begin
       begin
         CustomHeaders['Accept'] := 'application/json, text/plain, */*';
         CustomHeaders['Content-Type'] := 'application/json;charset=utf-8';
+      end;
+
+      PVR_XHAMSTER:
+      begin
+        CustomHeaders['Referer'] := 'https://xhamster.com/';
       end;
     end;
   end;

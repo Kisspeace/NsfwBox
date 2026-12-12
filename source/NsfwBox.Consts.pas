@@ -34,6 +34,7 @@ const
   PVR_BEPISDB           = 20;
   PVR_HGOONBOORU        = 21;
   PVR_E621              = 22;
+  PVR_XHAMSTER          = 23;
 
 type
 
@@ -88,7 +89,8 @@ type
       FIllusioncards,
       FBepisDb,
       FHgoonBooru,
-      FE621
+      FE621,
+      FXHamster
       : TNBoxProviderInfo;
     private
       function GetItem(I: Integer): TNBoxProviderInfo;
@@ -121,6 +123,7 @@ type
       property BepisDb: TNBoxProviderInfo read FBepisDb;
       property HGoonBooru: TNBoxProviderInfo read FHgoonBooru;
       property E621: TNBoxProviderInfo read FE621;
+      property XHamster: TNBoxProviderInfo read FXHamster;
       { ------------------------- }
       property Randomizer: TNBoxProviderInfo read FRandomizer;
       property Pseudo: TNBoxProviderInfo read FPseudo;
@@ -141,7 +144,7 @@ uses
   NsfwBox.Provider.NineHentaiToApi, NsfwBox.Provider.CoomerParty,
   NsfwBox.Provider.motherless, NsfwBox.Provider.Randomizer,
   NsfwBox.Provider.Fapello, NsfwBox.Provider.BooruScraper,
-  NsfwBox.Provider.BepisDb;
+  NsfwBox.Provider.BepisDb, NsfwBox.Provider.XHamster;
 
 { TNBoxProviders }
 
@@ -182,7 +185,9 @@ begin
   FNsfwXxx     := Add(ORIGIN_NSFWXXX, 'nsfw.xxx', 1, TNBoxSearchReqNsfwXxx, TNBoxNsfwXxxItem);
   FCoomerParty := Add(ORIGIN_COOMERPARTY, 'coomer.party \ kemono.party', 1, TNBoxSearchReqCoomerParty, TNBoxCoomerPartyItem);
   FGMPClub     := Add(ORIGIN_GIVEMEPORNCLUB, 'givemeporn.club', 1, TNBoxSearchReqGmpClub, TNBoxGmpClubItem);
-  FMotherless  := Add(ORIGIN_MOTHERLESS, 'motherless.com', 1, TNBoxSearchReqMotherless, TNBoxMotherlessItem);
+  { motherless.com: hidden from menus, kept so saved bookmarks still load. }
+  FMotherless  := Add(ORIGIN_MOTHERLESS, 'motherless.com', 1, TNBoxSearchReqMotherless, TNBoxMotherlessItem, True, False);
+  FXHamster    := Add(PVR_XHAMSTER, 'xhamster.com', 1, TNBoxSearchReqXHamster, TNBoxXHamsterItem);
   F9HentaiTo   := Add(ORIGIN_9HENTAITO, '9hentai.to', 0, TNBoxSearchReq9Hentaito, TNBox9HentaitoItem);
   FFapello     := Add(PVR_FAPELLO, 'Fapello.com', 1, TNBoxSearchReqFapello, TNBoxFapelloItem);
   FRule34xxx   := Add(PVR_RULE34XXX, 'Rule34.xxx', 0, TNBoxSearchReqBooru, TNBoxBooruItemBase);

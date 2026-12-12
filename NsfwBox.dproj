@@ -333,6 +333,8 @@
         <DCCReference Include="source\providers\NsfwBox.Provider.BooruScraper.pas"/>
         <DCCReference Include="source\providers\NsfwBox.Provider.GivemepornClub.pas"/>
         <DCCReference Include="source\providers\NsfwBox.Provider.motherless.pas"/>
+        <DCCReference Include="source\providers\XHamster.Scraper.pas"/>
+        <DCCReference Include="source\providers\NsfwBox.Provider.XHamster.pas"/>
         <DCCReference Include="source\providers\NsfwBox.Provider.NineHentaiToApi.pas"/>
         <DCCReference Include="source\providers\NsfwBox.Provider.NsfwXxx.pas"/>
         <DCCReference Include="source\providers\NsfwBox.Provider.Pseudo.pas"/>
